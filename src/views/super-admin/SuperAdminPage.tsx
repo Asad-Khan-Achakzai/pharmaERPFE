@@ -76,6 +76,11 @@ type Company = {
   currency?: string
   /** TRADE → TP. RATE on invoices; NET → NP. RATE. */
   invoicePriceMode?: 'TRADE' | 'NET'
+  /**
+   * true / missing: gross TP including bonus packs. false: paid pharmacy net only.
+   * Applies to new deliveries; does not recalculate stored achievement.
+   */
+  includeDiscountsInTargets?: boolean
   timeZone?: string
   isActive?: boolean
   /** When true, new weekly plans inherit approvalRequired and must be submitted before execution. */
@@ -213,6 +218,7 @@ type CompanyFormState = {
   invoicePriceMode: 'TRADE' | 'NET'
   timeZone: string
   isActive: boolean
+  includeDiscountsInTargets: boolean
   weeklyPlanApprovalRequired: boolean
   strictVisitSequence: boolean
   mrepMultiTerritory: boolean
@@ -255,6 +261,7 @@ const emptyForm: CompanyFormState = {
   invoicePriceMode: 'TRADE',
   timeZone: '',
   isActive: true,
+  includeDiscountsInTargets: true,
   weeklyPlanApprovalRequired: false,
   strictVisitSequence: false,
   mrepMultiTerritory: false,
@@ -535,6 +542,7 @@ const SuperAdminPage = () => {
       invoicePriceMode: c.invoicePriceMode === 'NET' ? 'NET' : 'TRADE',
       timeZone: c.timeZone || '',
       isActive: c.isActive !== false,
+      includeDiscountsInTargets: c.includeDiscountsInTargets !== false,
       weeklyPlanApprovalRequired: c.weeklyPlanApprovalRequired === true,
       strictVisitSequence: c.strictVisitSequence === true,
       mrepMultiTerritory: c.mrepMultiTerritory === true,
@@ -591,6 +599,7 @@ const SuperAdminPage = () => {
         invoicePriceMode: form.invoicePriceMode,
         timeZone: form.timeZone.trim() || undefined,
         isActive: form.isActive,
+        includeDiscountsInTargets: form.includeDiscountsInTargets,
         weeklyPlanApprovalRequired: form.weeklyPlanApprovalRequired,
         strictVisitSequence: form.strictVisitSequence,
         mrepMultiTerritory: form.mrepMultiTerritory,
@@ -639,6 +648,7 @@ const SuperAdminPage = () => {
         invoicePriceMode: form.invoicePriceMode,
         timeZone: form.timeZone.trim(),
         isActive: form.isActive,
+        includeDiscountsInTargets: form.includeDiscountsInTargets,
         weeklyPlanApprovalRequired: form.weeklyPlanApprovalRequired,
         strictVisitSequence: form.strictVisitSequence,
         mrepMultiTerritory: form.mrepMultiTerritory,
@@ -956,6 +966,28 @@ const SuperAdminPage = () => {
                 <Typography variant='caption' color='text.secondary' display='block'>
                   New plans must be submitted and approved by a manager before they become active. Existing plans are
                   unchanged.
+                </Typography>
+              </div>
+            }
+            sx={{ alignItems: 'flex-start', mr: 0, ml: 0, mt: 1 }}
+          />
+          <FormControlLabel
+            control={
+              <Switch
+                checked={form.includeDiscountsInTargets}
+                onChange={e => setForm(f => ({ ...f, includeDiscountsInTargets: e.target.checked }))}
+                color='primary'
+              />
+            }
+            label={
+              <div>
+                <Typography component='span' variant='body2'>
+                  Count bonus packs and list TP in employee targets
+                </Typography>
+                <Typography variant='caption' color='text.secondary' display='block'>
+                  On (default): sales targets use gross trade price including bonus packs; clinic discounts are not
+                  subtracted. Off: only paid packs count, at the actual pharmacy net after clinic discount. Applies to
+                  new deliveries only; existing achievement is not recalculated.
                 </Typography>
               </div>
             }
@@ -1412,6 +1444,28 @@ const SuperAdminPage = () => {
                 <Typography variant='caption' color='text.secondary' display='block'>
                   When on, new weekly plans need manager submit/approve. Plans already created keep their current
                   workflow.
+                </Typography>
+              </div>
+            }
+            sx={{ alignItems: 'flex-start', mr: 0, ml: 0, mt: 1 }}
+          />
+          <FormControlLabel
+            control={
+              <Switch
+                checked={form.includeDiscountsInTargets}
+                onChange={e => setForm(f => ({ ...f, includeDiscountsInTargets: e.target.checked }))}
+                color='primary'
+              />
+            }
+            label={
+              <div>
+                <Typography component='span' variant='body2'>
+                  Count bonus packs and list TP in employee targets
+                </Typography>
+                <Typography variant='caption' color='text.secondary' display='block'>
+                  On (default): sales targets use gross trade price including bonus packs; clinic discounts are not
+                  subtracted. Off: only paid packs count, at the actual pharmacy net after clinic discount. Applies to
+                  new deliveries only; existing achievement is not recalculated.
                 </Typography>
               </div>
             }
